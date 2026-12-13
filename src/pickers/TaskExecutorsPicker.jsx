@@ -2,6 +2,7 @@ import React from 'react';
 import {
   useTranslations, Autocomplete, useModulesManager, useGraphqlQuery,
 } from '@openimis/fe-core';
+import { executorLabel, filterExecutors } from './executorOptions';
 
 function TaskExecutorsPicker({
   multiple = true,
@@ -32,16 +33,7 @@ function TaskExecutorsPicker({
 
   const executors = data?.users?.edges.map((edge) => edge.node) ?? [];
 
-  const filterOptions = (users, { inputValue }) => {
-    const filteredUsers = users?.filter((user) => {
-      const username = user.username.toLowerCase();
-      const lastName = user.lastName.toLowerCase();
-      const input = inputValue.toLowerCase();
-
-      return username.includes(input) || lastName.includes(input);
-    });
-    return filteredUsers.filter((user, i, arr) => arr.findIndex((u) => u.id === user.id) === i);
-  };
+  const filterOptions = (users, { inputValue }) => filterExecutors(users, inputValue);
 
   return (
     <Autocomplete
@@ -56,7 +48,7 @@ function TaskExecutorsPicker({
       withPlaceholder={!value?.length}
       options={executors}
       value={value}
-      getOptionLabel={({ username, lastName }) => `${username} ${lastName}`}
+      getOptionLabel={executorLabel}
       onChange={(executor) => onChange(executor)}
       filterOptions={filterOptions}
       filterSelectedOptions
